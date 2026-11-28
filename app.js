@@ -41,6 +41,11 @@ app.get('/contact', (req, res) =>{
     res.render(`contact`);
 });
 
+// Define the portfolio route 
+app.get('/portfolio', (req, res) =>{
+    res.render(`portfolio`);
+});
+
 
 // Define a admin route
 app.get('/admin', async(req, res) => {
