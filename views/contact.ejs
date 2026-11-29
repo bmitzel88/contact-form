@@ -11,6 +11,15 @@
 <body>
     <!-- Include partials/header -->
     <%- include('partials/header') %>
+
+    <!--Display server-side error messages-->
+        <% if (errors) { %>
+            <% errors.forEach(error => { %>
+                <p><%= error %></p>
+            <% }) %>
+        <% } %>
+
+        
     <div id="main">
         <div id="header">
             <h1>Contact Form</h1>

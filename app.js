@@ -4,6 +4,9 @@ import express from 'express';
 // Import mysql
 import mysql2 from 'mysql2';
 
+// Import server-side validation function
+import {validateForm} from './validation.js';
+
 // Import .env
 import dotenv from 'dotenv';
 dotenv.config();
@@ -38,7 +41,7 @@ app.get('/', (req, res) =>{
 
 // Define the contact route 
 app.get('/contact', (req, res) =>{
-    res.render(`contact`);
+    res.render(`contact`, {errors : null});
 });
 
 // Define the portfolio route 
@@ -62,6 +65,14 @@ app.get('/admin', async(req, res) => {
 app.post('/submit-form', async(req, res) => {
     const submission = req.body;
     submission.timestamp = new Date();
+
+    // Validate the data on the SERVER
+    const valid = validateForm(submission);
+    if (!valid.isValid) {
+        console.log(valid);
+        res.render('contact', { errors: valid.errors });
+        return;
+    }
 
     // Define SQL query to INSERT the new submission
     const sql = `INSERT INTO submissions (fname, lname, jtitle, company, linkedin, email, meetMethod, meetMethodOther, message, mailingList, mailMethod)
