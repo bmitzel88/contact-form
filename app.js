@@ -1,6 +1,9 @@
 // Import the express module
 import express from 'express';
 
+// Import express-session module
+import session from 'express-session';
+
 // Import mysql
 import mysql2 from 'mysql2';
 
@@ -34,9 +37,62 @@ app.use(express.urlencoded({extended: true}));
 //set view engine to ejs
 app.set('view engine', 'ejs');
 
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: { maxAge: 1000 * 60 * 60 }
+}));
+
+function requireLogin(req, res, next) {
+    if (req.session.loggedIn) {
+        next();
+    } else {
+        res.redirect('/login');
+    }
+}
+
 // Define a default route ("/")
 app.get('/', (req, res) =>{
     res.render(`home`);
+});
+
+// Display the login page
+// We pass error: null because there is no error yet.
+// login.ejs checks "if (error)", so error must always be defined.
+app.get('/login', (req, res) =>{
+    res.render('login', { error: null });
+});
+
+// Process the login form
+// This handles POST requests to /login (when the user submits the form)
+app.post('/login', (req, res) => {
+ 
+    // Get the values the user typed into the form
+    const username = req.body.username;
+    const password = req.body.password;
+ 
+    // Compare them to the username and password stored in .env
+    if (username === process.env.ADMIN_USER &&
+        password === process.env.ADMIN_PASSWORD) {
+ 
+        // Correct! Remember that this user is logged in
+        req.session.loggedIn = true;
+ 
+        // Send them to the admin page
+        res.redirect('/admin');
+    } else {
+        // Wrong username or password - show the form again with an error
+        res.render('login', { error: 'Invalid username or password.' });
+    }
+});
+
+// Log out 
+// req.session.destroy() deletes the session from the server.
+app.get('/logout', (req, res) => {
+    req.session.destroy(() => {
+        res.redirect('/login');
+    });
 });
 
 // Define the contact route 
@@ -51,7 +107,7 @@ app.get('/portfolio', (req, res) =>{
 
 
 // Define a admin route
-app.get('/admin', async(req, res) => {
+app.get('/admin', requireLogin, async(req, res) => {
     
     try {
         const [submissions] = await pool.query('SELECT * FROM submissions ORDER BY timestamp DESC');
