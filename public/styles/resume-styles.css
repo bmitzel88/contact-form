@@ -39,7 +39,7 @@ aside {
 }
 
 
-@media (max-width: 968px) {
+@media (max-width: 1115px) {
     .picture {
         float: none; /* Get rid of float: right */
         margin-right: 0; /* Get rid of margin: right */
